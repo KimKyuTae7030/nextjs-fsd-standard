@@ -12,7 +12,7 @@ Next.js App Router 프로젝트를 Feature-Sliced Design(FSD)으로 시작하기
 - **Next 앱이 BFF** — 브라우저는 백엔드 주소와 토큰을 모른다. 토큰은 httpOnly 쿠키, 401 이면 BFF 가 한 번 갱신하고 다시 보낸다.
 - **"모른다"와 "끝났다"를 나눈 토큰 갱신** — 갱신 서버 오류는 502(세션 유지), 거절만 401(로그아웃).
 - **서버 데이터는 React Query, 화면 상태는 Zustand** — 스토어는 라우트 단위 Provider 로, 요청 · 화면끼리 섞이지 않는다.
-- **사람과 AI 가 같은 규칙으로** — 규칙은 `AGENTS.md`(Claude Code 는 `CLAUDE.md` 가 가져옴), 지킬 수 있는 것은 ESLint 가 막는다.
+- **사람과 AI 가 같은 규칙으로** — 규칙은 `CLAUDE.md` 하나(AI 가 따르는 `Rule:` 영어 + 개발자용 `설명:` 한국어), 지킬 수 있는 것은 ESLint 가 막는다.
 
 Next.js 16 (App Router · React 19) · TypeScript strict · Tailwind CSS v4 · shadcn(Radix) · TanStack Query v5 · Zustand · axios · react-hook-form + zod · pnpm
 
@@ -185,15 +185,15 @@ Provider 밖에서 훅을 부르면 에러를 던진다 — 조용히 빈 값을
 ### API 함수 · 쿼리 패턴
 
 ```ts
-// entities/user/model/types.ts — 타입
-export interface User {
+// entities/user/model/types.ts — 타입. 요청은 Req*, 응답 data 는 Res*
+export interface ResMe {
   id: number;
   name: string;
   email: string;
 }
 
 // entities/user/api/index.ts — 요청 함수. GET 은 request*, 그 밖은 동사(create* · update* · delete*)
-export const requestMe = () => api.get<User>("/users/me");
+export const requestMe = () => api.get<ResMe>("/users/me");
 
 // entities/user/queries/queryKeys.ts — 키는 GET 만
 export const userKeys = {
@@ -263,7 +263,7 @@ pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞�
 
 ## 규칙
 
-사람과 AI 가 같이 지키는 규칙은 [`AGENTS.md`](./AGENTS.md) 에 있다. Claude Code 는 `CLAUDE.md` 가 이 파일을 가져온다.
+사람과 AI 가 같이 지키는 규칙은 [`CLAUDE.md`](./CLAUDE.md) 에 있다. 규칙마다 AI 가 정확히 따르는 `Rule:`(영어)과 개발자용 `설명:`(한국어)을 짝으로 적었다. 다른 AI 도구가 읽는 `AGENTS.md` 는 `CLAUDE.md` 를 가리킨다(`next dev` 가 Next.js 안내 블록을 넣는 파일이기도 하다).
 
 ### 이름
 
@@ -274,7 +274,8 @@ pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞�
 | 훅                | `use` + PascalCase | `useShellStore`             |
 | GET 요청 함수     | `request*`         | `requestMe`                 |
 | 그 밖의 요청 함수 | 동사로 시작        | `createUser`, `login`       |
-| API 타입          | 대상 이름          | `User`                      |
+| API 요청 타입     | `Req` + 이름       | `ReqLogin`                  |
+| API 응답 타입     | `Res` + 이름       | `ResMe`                     |
 
 ### 커밋
 

@@ -32,7 +32,7 @@ http.interceptors.response.use(undefined, (error) => {
 
 /**
  * 응답 본문({ code, message, data })만 돌려주는 클라이언트 — 호출하는 쪽이 AxiosResponse 를 풀지 않는다.
- * 타입 인자는 `data` 의 타입이다: `api.get<User>("/users/me")` → `Promise<ApiResponse<User>>`
+ * 타입 인자는 `data` 의 타입이다: `api.get<ResMe>("/users/me")` → `Promise<ApiResponse<ResMe>>`
  */
 export const api = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>

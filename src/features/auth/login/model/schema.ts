@@ -6,4 +6,5 @@ export const loginSchema = z.object({
   password: z.string().min(1, "비밀번호를 입력하세요."),
 });
 
-export type LoginForm = z.infer<typeof loginSchema>;
+/** 로그인 요청 본문 (API 요청 타입은 Req*) */
+export type ReqLogin = z.infer<typeof loginSchema>;
