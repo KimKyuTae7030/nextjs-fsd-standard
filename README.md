@@ -4,6 +4,33 @@ Next.js App Router 프로젝트를 Feature-Sliced Design(FSD)으로 시작하기
 
 실제 서비스 프론트엔드를 설계하며 정한 레이어 구조 · 규칙 · 공통 계층(API · BFF · 상태 관리)을 기능 코드 없이 옮겨 두었습니다. 새 프로젝트의 출발점으로 그대로 복제해 쓸 수 있습니다.
 
+## 시작하기
+
+Node.js 22 · pnpm 10
+
+```sh
+pnpm install
+pnpm dev          # 처음 한 번 .env.example → .env.local 복사 후 개발 서버
+```
+
+| 명령                                       | 하는 일                                  |
+| ------------------------------------------ | ---------------------------------------- |
+| `pnpm dev`                                 | 개발 서버 (`APP_ENV=local`)              |
+| `pnpm build` · `build:stage` · `build:dev` | lint(경고 0개) → 빌드 (환경별 `APP_ENV`) |
+| `pnpm build-only`                          | lint 없이 빌드 — 빠른 로컬 확인용        |
+| `pnpm start` · `start:stage` · `start:dev` | 빌드 결과 실행                           |
+| `pnpm lint` · `lint:fix`                   | ESLint                                   |
+| `pnpm type-check`                          | `tsc --noEmit`                           |
+| `pnpm format` · `format:check`             | Prettier                                 |
+
+## 환경
+
+실행 환경은 `APP_ENV`(`local` · `development` · `staging` · `production`)로 고른다. `NODE_ENV` 는 쓰지 않는다 — 개발 서버 · 스테이징 · 운영이 모두 `next build` 결과(`NODE_ENV=production`)로 돌기 때문이다. 서버 코드는 `getAppEnv()`(`src/shared/config/env.ts`)로 읽는다.
+
+- 변수 목록은 `.env.example` 하나. 값은 저장소에 두지 않는다(`.gitignore`).
+- 로컬은 `.env.local`, 서버는 컨테이너 환경 변수로 넣는다.
+- `NEXT_PUBLIC_*` 는 브라우저 번들에 들어간다 — 비밀 값을 넣지 않는다.
+
 ## 아키텍처 (FSD)
 
 ```
