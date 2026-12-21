@@ -72,6 +72,8 @@ export default defineConfig([
     },
   },
   ...layerRules,
+  // 터미널에서 돌리는 스크립트는 console 로 결과를 알린다.
+  { files: ["scripts/**"], rules: { "no-console": "off" } },
   // 포맷은 Prettier 가 맡는다 — 겹치는 ESLint 규칙을 끈다. 맨 뒤에 둔다.
   prettier,
 ]);
