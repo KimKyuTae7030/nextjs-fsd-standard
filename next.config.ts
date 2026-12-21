@@ -11,8 +11,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // 컨테이너 배포용 — node_modules 없이 .next/standalone 만으로 실행된다.
-  output: "standalone",
   // X-Powered-By: Next.js 헤더로 프레임워크를 알리지 않는다.
   poweredByHeader: false,
   async headers() {
