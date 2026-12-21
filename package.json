@@ -2,6 +2,7 @@
   "name": "nextjs-fsd-standard",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "node scripts/setup-local-env.mjs && cross-env APP_ENV=local next dev",
     "build": "pnpm lint:build && cross-env APP_ENV=production next build",

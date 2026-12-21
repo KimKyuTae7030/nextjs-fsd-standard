@@ -285,3 +285,7 @@ pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞�
 3. 브랜드 색은 `src/shared/ui/styles/theme.css` 의 `:root` · `.dark` 값을 바꾼다.
 4. 백엔드가 [백엔드 계약](#백엔드-계약)과 다르면 `src/shared/api/bff/` 를 맞춘다.
 5. 예시 슬라이스(`entities/user` · `features/auth` · `widgets/app-shell`)는 고쳐 쓰거나 지운다.
+
+## 라이선스
+
+[MIT](./LICENSE)
