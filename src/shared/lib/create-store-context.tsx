@@ -9,6 +9,7 @@ import { type StoreApi, useStore } from "zustand";
  *
  * 전역 `create` 훅을 쓰지 않는 이유: 모듈 전역 스토어는 서버에서 요청끼리 상태가 섞이고,
  * 화면을 떠나도 값이 남는다. Provider 가 마운트될 때 스토어를 만들고, 그 아래에서만 쓰게 한다.
+ * 스토어 파일 맨 위에 "use client" 를 둔다 — Context 는 클라이언트에서만 만들 수 있다.
  * @param name 에러 문구에 쓸 이름
  * @param createStore `zustand/vanilla` 의 createStore 로 스토어를 만드는 함수
  * @example

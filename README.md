@@ -141,6 +141,8 @@ BFF 가 기대하는 백엔드 API. 다르면 `src/shared/api/bff/` 만 고친�
 
 ```tsx
 // widgets/app-shell/model/shell.store.ts
+"use client"; // Context 는 클라이언트에서만 만들 수 있다
+
 export const [ShellStoreProvider, useShellStore] = createStoreContext("Shell", () =>
   createStore<ShellStore>()((set) => ({
     sidebarOpen: true,

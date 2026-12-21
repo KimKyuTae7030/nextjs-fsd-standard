@@ -1,3 +1,5 @@
+"use client";
+
 import { createStore } from "zustand/vanilla";
 
 import { createStoreContext } from "@/shared/lib/create-store-context";
