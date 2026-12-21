@@ -48,3 +48,14 @@ ESLint(`no-restricted-imports`)가 거꾸로 가는 import 와 상위 폴더 상
 ### `pages` 레이어를 두지 않는 이유
 
 FSD 의 `pages` 레이어를 `src/pages/` 로 만들면 Next.js 가 Pages Router 로 인식한다. 라우트 단위 조합은 `src/app/**/page.tsx` 에서 widgets 를 배치하는 것으로 대신한다.
+
+## 스타일 · UI
+
+- Tailwind CSS v4 · shadcn(Radix) · `tw-animate-css`
+- 토큰은 `src/shared/ui/styles/theme.css`, 기본 스타일은 `base.css` 에 두고 `src/app/styles/globals.css` 는 순서대로 모으기만 한다. 브랜드 색을 바꿀 때는 `theme.css` 의 `:root` · `.dark` 값만 고친다.
+- shadcn 컴포넌트는 `src/shared/ui/shadcn/` 에 받는다 (`components.json` 의 별칭).
+
+```sh
+pnpm dlx shadcn@latest add <component>
+pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞춘다
+```
