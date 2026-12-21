@@ -23,8 +23,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## 명령
 
 - 패키지 매니저는 pnpm.
-- 끝내기 전에 `pnpm lint` · `pnpm type-check` · `pnpm build` 를 통과시킨다. 빌드는 lint 경고가 하나라도 있으면 실패한다.
-- 테스트 러너는 없다. 테스트를 요청받으면 이 사실을 먼저 알린다.
+- 끝내기 전에 `pnpm lint` · `pnpm type-check` · `pnpm test` · `pnpm build` 를 통과시킨다. 빌드는 lint 경고가 하나라도 있으면 실패한다.
+- 단위 테스트는 Vitest, 고친 파일 옆에 `*.test.ts` 로 둔다. BFF · proxy · 인증처럼 갈래가 있는 로직은 갈래마다 하나씩.
 
 ## 구조 (FSD)
 

@@ -222,6 +222,22 @@ const { data: me } = useQuery(userQueries.me());
 3. `widgets/<블록>` — 위를 배치
 4. `app/(main)/<경로>/page.tsx` — widget 을 놓는다. 사이드바 메뉴는 `widgets/app-shell` 의 `NAV_ITEMS`
 
+## 테스트
+
+### 단위 테스트 (Vitest)
+
+`src/**/*.test.ts` — 테스트할 파일 옆에 둔다. 서버 코드(BFF · `proxy.ts` · 라우트 핸들러)는 `fetch` 를 가짜로 바꿔 업스트림 없이 돌린다.
+
+| 대상                              | 보는 것                                                                                                                                                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/api/bff/proxy-with-auth`  | Bearer 주입 · 쿠키를 업스트림에 넘기지 않음 · 401 → 갱신 → 같은 본문 재전송 · 갱신 결과별 응답과 쿠키 · `..` 400 · 다른 출처 403 · JSON 감싸기 · 파일 흘려보내기 |
+| `shared/api/bff/config`           | 업스트림 URL(경로 이탈 · 호스트 바뀜 막기) · 환경별 쿠키 이름 · Secure                                                                                           |
+| `proxy.ts`                        | 로그인 리다이렉트 · `next` · 다른 환경 쿠키                                                                                                                      |
+| `api/v1/auth/login` · `logout`    | 토큰은 쿠키로만 · 거절 문구 전달 · 업스트림 실패에도 로그아웃                                                                                                    |
+| `safeNext` · `unwrap` · 에러 문구 | 오픈 리다이렉트 · 실패 본문 처리                                                                                                                                 |
+
+테스트 환경 값은 `vitest.config.mts` 에 고정한다 — `.env*` 를 읽지 않아 PC 설정과 상관없이 같은 결과가 나온다.
+
 ## 스타일 · UI
 
 - Tailwind CSS v4 · shadcn(Radix) · `tw-animate-css`
