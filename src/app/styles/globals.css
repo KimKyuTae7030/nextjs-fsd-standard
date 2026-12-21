@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* 디자인 토큰 · 기본 스타일은 shared/ui/styles 에 둔다. 여기서는 순서대로 모으기만 한다. */
+@import "../../shared/ui/styles/theme.css";
+@import "../../shared/ui/styles/base.css";
