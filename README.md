@@ -124,6 +124,39 @@ BFF 가 기대하는 백엔드 API. 다르면 `src/shared/api/bff/` 만 고친�
 
 모든 JSON 응답은 `{ code, message, data }`. 이 모양이 아니면 BFF 가 `data` 에 감싸서 내려 준다.
 
+## 상태 관리
+
+| 상태                              | 도구        | 둘 곳                              |
+| --------------------------------- | ----------- | ---------------------------------- |
+| 서버 데이터                       | React Query | `entities/*/queries/` — 키 · 옵션  |
+| 화면 상태 (열림 · 선택 · 입력 중) | Zustand     | 그 상태를 가진 슬라이스의 `model/` |
+
+- 서버 데이터를 Zustand 에 복사하지 않는다. 같은 값이 두 곳에 있으면 언젠가 어긋난다.
+- 컴포넌트 안에서 직접 요청하지 않는다 — React Query 훅을 쓴다.
+- QueryClient 기본값은 `src/shared/lib/query-client.ts` (fresh 5분 · 창 포커스 때 다시 받지 않음 · 쿼리 1회 재시도 · 변경 요청은 재시도 없음).
+
+### Zustand 스토어
+
+전역 `create` 훅을 쓰지 않는다. 모듈 전역 스토어는 서버에서 요청끼리 상태가 섞이고, 화면을 떠나도 값이 남는다. `createStoreContext` 로 Provider 와 선택 훅을 만들고, Provider 는 그 상태가 필요한 라우트의 `layout.tsx` 에서만 감싼다.
+
+```tsx
+// widgets/app-shell/model/shell.store.ts
+export const [ShellStoreProvider, useShellStore] = createStoreContext("Shell", () =>
+  createStore<ShellStore>()((set) => ({
+    sidebarOpen: true,
+    toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  }))
+);
+
+// app/(main)/layout.tsx — 이 라우트 아래에서만 쓴다
+<ShellStoreProvider>{children}</ShellStoreProvider>;
+
+// 컴포넌트 — 필요한 값만 골라 리렌더를 줄인다
+const sidebarOpen = useShellStore((s) => s.sidebarOpen);
+```
+
+Provider 밖에서 훅을 부르면 에러를 던진다 — 조용히 빈 값을 주면 원인을 찾기 어렵다.
+
 ## 스타일 · UI
 
 - Tailwind CSS v4 · shadcn(Radix) · `tw-animate-css`
