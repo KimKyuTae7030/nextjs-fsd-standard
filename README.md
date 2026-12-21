@@ -159,6 +159,57 @@ const sidebarOpen = useShellStore((s) => s.sidebarOpen);
 
 Provider 밖에서 훅을 부르면 에러를 던진다 — 조용히 빈 값을 주면 원인을 찾기 어렵다.
 
+## 예시 슬라이스
+
+기능 코드는 없지만, 레이어마다 하나씩 실제로 동작하는 예시를 두었다. 새 슬라이스는 이 모양을 따라 만든다.
+
+| 레이어   | 슬라이스                     | 하는 일                                                      |
+| -------- | ---------------------------- | ------------------------------------------------------------ |
+| app      | `(auth)/login` · `(main)`    | 로그인 화면 · 로그인한 화면 묶음(앱 틀 스토어를 여기서 감쌈) |
+| widgets  | `app-shell`                  | 헤더 · 사이드바 · 본문 — 아래 슬라이스를 배치만              |
+| features | `auth/login` · `auth/logout` | 폼 + zod 검증 + mutation · 로그아웃 버튼                     |
+| entities | `user`                       | 내 정보 API · 타입 · 쿼리 키 · 쿼리 옵션                     |
+
+### API 함수 · 쿼리 패턴
+
+```ts
+// entities/user/model/types.ts — 타입
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+// entities/user/api/index.ts — 요청 함수. GET 은 request*, 그 밖은 동사(create* · update* · delete*)
+export const requestMe = () => api.get<User>("/users/me");
+
+// entities/user/queries/queryKeys.ts — 키는 GET 만
+export const userKeys = {
+  all: ["user"] as const,
+  me: () => [...userKeys.all, "me"] as const,
+};
+
+// entities/user/queries/queryOptions.ts — unwrap 이 data 를 꺼내고, 실패 본문이면 HttpError
+export const userQueries = {
+  me: () =>
+    queryOptions({ queryKey: userKeys.me(), queryFn: async () => unwrap(await requestMe()) }),
+};
+
+// 컴포넌트
+const { data: me } = useQuery(userQueries.me());
+```
+
+### 로그인 뒤 돌아가기
+
+`proxy.ts` 와 401 처리가 `/login?next=<가려던 주소>` 를 붙인다. 로그인 폼은 `next` 가 이 앱 안의 경로일 때만 따른다 — `//evil.com` · `/\evil.com` · `https://…` 는 홈으로 보낸다(오픈 리다이렉트 방지, `features/auth/login/lib/safe-next.ts`).
+
+### 새 화면 추가 순서
+
+1. `entities/<대상>` — 타입 · 요청 함수 · 쿼리 키 · 쿼리 옵션
+2. `features/<행동>` — 폼 · 버튼 · mutation (필요할 때)
+3. `widgets/<블록>` — 위를 배치
+4. `app/(main)/<경로>/page.tsx` — widget 을 놓는다. 사이드바 메뉴는 `widgets/app-shell` 의 `NAV_ITEMS`
+
 ## 스타일 · UI
 
 - Tailwind CSS v4 · shadcn(Radix) · `tw-animate-css`
