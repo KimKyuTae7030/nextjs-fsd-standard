@@ -185,15 +185,15 @@ Provider 밖에서 훅을 부르면 에러를 던진다 — 조용히 빈 값을
 ### API 함수 · 쿼리 패턴
 
 ```ts
-// entities/user/model/types.ts — 타입
-export interface User {
+// entities/user/model/types.ts — 타입. 요청은 Req*, 응답 data 는 Res*
+export interface ResMe {
   id: number;
   name: string;
   email: string;
 }
 
 // entities/user/api/index.ts — 요청 함수. GET 은 request*, 그 밖은 동사(create* · update* · delete*)
-export const requestMe = () => api.get<User>("/users/me");
+export const requestMe = () => api.get<ResMe>("/users/me");
 
 // entities/user/queries/queryKeys.ts — 키는 GET 만
 export const userKeys = {
@@ -274,7 +274,8 @@ pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞�
 | 훅                | `use` + PascalCase | `useShellStore`             |
 | GET 요청 함수     | `request*`         | `requestMe`                 |
 | 그 밖의 요청 함수 | 동사로 시작        | `createUser`, `login`       |
-| API 타입          | 대상 이름          | `User`                      |
+| API 요청 타입     | `Req` + 이름       | `ReqLogin`                  |
+| API 응답 타입     | `Res` + 이름       | `ResMe`                     |
 
 ### 커밋
 

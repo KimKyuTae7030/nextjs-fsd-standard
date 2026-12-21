@@ -8,7 +8,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { login } from "@/features/auth/login/api";
 import { safeNext } from "@/features/auth/login/lib/safe-next";
-import { type LoginForm as LoginFormValues, loginSchema } from "@/features/auth/login/model/schema";
+import { loginSchema, type ReqLogin } from "@/features/auth/login/model/schema";
 import { getErrorMessage } from "@/shared/api";
 import { Button } from "@/shared/ui/shadcn/button";
 import { Input } from "@/shared/ui/shadcn/input";
@@ -20,7 +20,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
+  } = useForm<ReqLogin>({ resolver: zodResolver(loginSchema) });
 
   const mutation = useMutation({
     mutationFn: login,
