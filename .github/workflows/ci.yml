@@ -19,5 +19,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm type-check
+      - run: pnpm test
       # build 가 lint(경고 0개)를 먼저 돌린다
       - run: pnpm build
