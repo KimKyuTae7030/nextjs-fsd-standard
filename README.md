@@ -4,6 +4,16 @@ Next.js App Router 프로젝트를 Feature-Sliced Design(FSD)으로 시작하기
 
 실제 서비스 프론트엔드를 설계하며 정한 레이어 구조 · 규칙 · 공통 계층(API · BFF · 상태 관리)을 기능 코드 없이 옮겨 두었습니다. 새 프로젝트의 출발점으로 그대로 복제해 쓸 수 있습니다.
 
+### 설계 요점
+
+- **FSD 레이어와 import 방향을 lint 로 강제** — 아래 레이어가 위를 가져오거나 `../` 로 올라가면 빌드가 실패한다.
+- **Next 앱이 BFF** — 브라우저는 백엔드 주소와 토큰을 모른다. 토큰은 httpOnly 쿠키, 401 이면 BFF 가 한 번 갱신하고 다시 보낸다.
+- **"모른다"와 "끝났다"를 나눈 토큰 갱신** — 갱신 서버 오류는 502(세션 유지), 거절만 401(로그아웃).
+- **서버 데이터는 React Query, 화면 상태는 Zustand** — 스토어는 라우트 단위 Provider 로, 요청 · 화면끼리 섞이지 않는다.
+- **사람과 AI 가 같은 규칙으로** — 규칙은 `AGENTS.md`(Claude Code 는 `CLAUDE.md` 가 가져옴), 지킬 수 있는 것은 ESLint 가 막는다.
+
+Next.js 16 (App Router · React 19) · TypeScript strict · Tailwind CSS v4 · shadcn(Radix) · TanStack Query v5 · Zustand · axios · react-hook-form + zod · pnpm
+
 ## 시작하기
 
 Node.js 22 · pnpm 10
@@ -220,3 +230,56 @@ const { data: me } = useQuery(userQueries.me());
 pnpm dlx shadcn@latest add <component>
 pnpm lint:fix   # 받은 파일의 import 순서를 프로젝트 규칙에 맞춘다
 ```
+
+## 규칙
+
+사람과 AI 가 같이 지키는 규칙은 [`AGENTS.md`](./AGENTS.md) 에 있다. Claude Code 는 `CLAUDE.md` 가 이 파일을 가져온다.
+
+### 이름
+
+| 대상              | 규칙               | 예                          |
+| ----------------- | ------------------ | --------------------------- |
+| 폴더 · 파일       | kebab-case         | `app-shell`, `safe-next.ts` |
+| 컴포넌트 파일     | PascalCase         | `LoginForm.tsx`             |
+| 훅                | `use` + PascalCase | `useShellStore`             |
+| GET 요청 함수     | `request*`         | `requestMe`                 |
+| 그 밖의 요청 함수 | 동사로 시작        | `createUser`, `login`       |
+| API 타입          | 대상 이름          | `User`                      |
+
+### 커밋
+
+`type: subject` — 소문자 · 명령형 영어 (예: `feat: add login api`)
+
+| type            | 쓰는 때                   |
+| --------------- | ------------------------- |
+| feat            | 기능 추가                 |
+| fix             | 버그 수정                 |
+| hotfix          | 운영 긴급 수정            |
+| refactor        | 동작 변화 없는 구조 변경  |
+| perf            | 성능 개선                 |
+| style           | 포맷만 (로직 변화 없음)   |
+| design          | UI · CSS 변경             |
+| build · ci      | 빌드 · CI 설정            |
+| chore           | 설정 · 패키지 · 기타      |
+| docs            | 문서                      |
+| test            | 테스트                    |
+| remove · rename | 파일 삭제만 · 이름 변경만 |
+
+### 브랜치 (팀 프로젝트 권장)
+
+| 브랜치           | 용도                                                       |
+| ---------------- | ---------------------------------------------------------- |
+| `prod`           | 운영                                                       |
+| `stage`          | 스테이징                                                   |
+| `dev`            | 개발 서버                                                  |
+| `alpha`          | 기능 통합                                                  |
+| `feature/<name>` | 기능 개발 → `alpha` 로 병합                                |
+| `hotfix/<name>`  | 긴급 수정 → `prod` 에서 갈라져 `prod` · 아래 브랜치에 병합 |
+
+## 기본 프로젝트로 쓰기
+
+1. 이 저장소를 복제한다.
+2. `package.json` 의 `name`, `src/app/layout.tsx` 의 `metadata`, `.env.example` 의 `COOKIE_PREFIX` 를 바꾼다.
+3. 브랜드 색은 `src/shared/ui/styles/theme.css` 의 `:root` · `.dark` 값을 바꾼다.
+4. 백엔드가 [백엔드 계약](#백엔드-계약)과 다르면 `src/shared/api/bff/` 를 맞춘다.
+5. 예시 슬라이스(`entities/user` · `features/auth` · `widgets/app-shell`)는 고쳐 쓰거나 지운다.
