@@ -76,6 +76,54 @@ ESLint(`no-restricted-imports`)가 거꾸로 가는 import 와 상위 폴더 상
 
 FSD 의 `pages` 레이어를 `src/pages/` 로 만들면 Next.js 가 Pages Router 로 인식한다. 라우트 단위 조합은 `src/app/**/page.tsx` 에서 widgets 를 배치하는 것으로 대신한다.
 
+## API · BFF · 인증
+
+이 Next 앱이 BFF(Backend For Frontend)다. 브라우저는 백엔드 주소와 토큰을 모른다.
+
+```
+브라우저 ── /api/v1/* (httpOnly 쿠키) ──▶ Next BFF ── Authorization: Bearer ──▶ 백엔드 /api/v1/*
+```
+
+- 브라우저 코드는 `@/shared/api` 의 `api` 만 쓴다. base URL 이 `/api/v1` 로 고정돼 있다.
+- `src/app/api/v1/[...path]/route.ts` 가 모든 요청을 `proxyWithAuth` 로 넘긴다. 로그인 · 로그아웃만 따로 만든 라우트다.
+- 서버 코드(라우트 핸들러 · `proxy.ts`)만 `@/shared/api/bff` 를 가져온다.
+
+### 토큰 갱신
+
+업스트림이 401 을 주면 BFF 가 refresh token 으로 **한 번만** 갱신하고 같은 요청을 다시 보낸다. 요청 본문은 다시 보낼 수 있게 미리 버퍼에 담는다.
+
+| 갱신 결과                          | BFF 응답                         | 쿠키             |
+| ---------------------------------- | -------------------------------- | ---------------- |
+| 새 토큰 받음                       | 다시 보낸 요청의 응답            | 새 토큰으로 바꿈 |
+| 인증 서버가 거절 (400 · 401 · 403) | 401 → 브라우저가 로그인 화면으로 | 지움             |
+| 서버 오류 · 타임아웃               | 502 → 화면은 오류만 표시         | **그대로 둠**    |
+
+서버가 잠깐 흔들린 것을 세션 만료로 다루면 멀쩡한 사용자가 로그아웃된다. 그래서 "모른다"(502)와 "끝났다"(401)를 나눈다.
+
+### 보안
+
+- 토큰은 httpOnly 쿠키에만 둔다 — 브라우저 스크립트가 읽지 못한다. 로그인 응답 본문에도 싣지 않는다.
+- 브라우저 쿠키는 업스트림에 넘기지 않는다. 토큰만 꺼내 `Authorization` 헤더로 바꾼다. 업스트림의 `Set-Cookie` 도 브라우저에 넘기지 않는다.
+- 경로 조각의 `..` 로 업스트림 `/api/v1` 밖(`/metrics` 등)에 나가는 요청은 400.
+- 다른 출처(Origin)에서 온 변경 요청(POST · PUT · PATCH · DELETE)은 403 (CSRF).
+- 쿠키 이름은 `{COOKIE_PREFIX}_{APP_ENV}_access_token` — 상위 도메인을 같이 쓰는 환경끼리 섞이지 않는다.
+
+### 화면 접근 (`src/proxy.ts`)
+
+인증 쿠키가 없으면 `/login?next=<가려던 주소>` 로, 로그인한 채 `/login` 에 오면 홈으로 보낸다. 토큰이 유효한지는 보지 않는다 — 만료는 BFF 가 갱신하거나 쿠키를 지워 처리한다.
+
+### 백엔드 계약
+
+BFF 가 기대하는 백엔드 API. 다르면 `src/shared/api/bff/` 만 고친다.
+
+| 요청                        | 본문                | 응답 `data`                                                    |
+| --------------------------- | ------------------- | -------------------------------------------------------------- |
+| `POST /api/v1/auth/login`   | 로그인 폼 값 그대로 | `{ accessToken, refreshToken, expiresIn?, refreshExpiresIn? }` |
+| `POST /api/v1/auth/refresh` | `{ refreshToken }`  | 위와 같음                                                      |
+| `POST /api/v1/auth/logout`  | `{ refreshToken }`  | —                                                              |
+
+모든 JSON 응답은 `{ code, message, data }`. 이 모양이 아니면 BFF 가 `data` 에 감싸서 내려 준다.
+
 ## 스타일 · UI
 
 - Tailwind CSS v4 · shadcn(Radix) · `tw-animate-css`
